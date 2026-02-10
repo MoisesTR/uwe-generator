@@ -1,0 +1,673 @@
+# =============================================================================
+# Sistema Web Ohana - Configuración UWE
+# =============================================================================
+module:
+  name: "SistemaWebOhana"
+  description: "Sistema de información web para la gestión, venta, facturación y entrega de servicios del estudio fotográfico Ohana."
+
+  # ===========================================================================
+  # CONTENT MODEL - Entidades de datos
+  # ===========================================================================
+  entities:
+    - name: "Usuario"
+      attributes:
+        - name: "id"
+          type: "Integer"
+          private: true
+        - name: "nombre_completo"
+          type: "String"
+          private: true
+        - name: "correo"
+          type: "String"
+          private: true
+        - name: "contraseña"
+          type: "String"
+          private: true
+        - name: "rol"
+          type: "String"
+          private: true
+      methods:
+        - name: "iniciar_sesion"
+          return: "Boolean"
+        - name: "autorizar_descuento"
+          return: "Boolean"
+
+    - name: "Cliente"
+      attributes:
+        - name: "id"
+          type: "Integer"
+          private: true
+        - name: "nombre_completo"
+          type: "String"
+          private: true
+        - name: "correo"
+          type: "String"
+          private: true
+        - name: "telefono"
+          type: "String"
+          private: true
+        - name: "hotel"
+          type: "String"
+          private: true
+        - name: "cantidad_personas"
+          type: "Integer"
+          private: true
+        - name: "canal_origen"
+          type: "String"
+          private: true
+      methods:
+        - name: "validar_duplicidad"
+          return: "Boolean"
+
+    - name: "SesionFotografica"
+      attributes:
+        - name: "id"
+          type: "Integer"
+          private: true
+        - name: "fecha_hora"
+          type: "Date"
+          private: true
+        - name: "tipo_sesion"
+          type: "String"
+          private: true
+        - name: "ubicacion"
+          type: "String"
+          private: true
+        - name: "estado"
+          type: "String"
+          private: true
+        - name: "observaciones"
+          type: "String"
+          private: true
+        - name: "anticipo_pagado"
+          type: "Boolean"
+          private: true
+      methods:
+        - name: "verificar_disponibilidad"
+          return: "Boolean"
+        - name: "reprogramar"
+          return: "Boolean"
+
+    - name: "PaqueteServicio"
+      attributes:
+        - name: "id"
+          type: "Integer"
+          private: true
+        - name: "nombre"
+          type: "String"
+          private: true
+        - name: "descripcion"
+          type: "String"
+          private: true
+        - name: "precio_base"
+          type: "Float"
+          private: true
+        - name: "activo"
+          type: "Boolean"
+          private: true
+      methods:
+        - name: "actualizar_precio"
+          return: "Boolean"
+
+    - name: "OrdenVenta"
+      attributes:
+        - name: "id"
+          type: "Integer"
+          private: true
+        - name: "fecha_creacion"
+          type: "Date"
+          private: true
+        - name: "monto_total"
+          type: "Float"
+          private: true
+        - name: "descuento_aplicado"
+          type: "Float"
+          private: true
+        - name: "saldo_pendiente"
+          type: "Float"
+          private: true
+        - name: "estado_pago"
+          type: "String"
+          private: true
+      methods:
+        - name: "calcular_total"
+          return: "Float"
+        - name: "aplicar_descuento"
+          return: "Boolean"
+
+    - name: "Pago"
+      attributes:
+        - name: "id"
+          type: "Integer"
+          private: true
+        - name: "fecha"
+          type: "Date"
+          private: true
+        - name: "monto"
+          type: "Float"
+          private: true
+        - name: "metodo_pago"
+          type: "String"
+          private: true
+        - name: "referencia"
+          type: "String"
+          private: true
+      methods:
+        - name: "registrar_abono"
+          return: "Boolean"
+
+    - name: "Factura"
+      attributes:
+        - name: "id"
+          type: "Integer"
+          private: true
+        - name: "numero_fiscal"
+          type: "String"
+          private: true
+        - name: "fecha_emision"
+          type: "Date"
+          private: true
+        - name: "url_pdf"
+          type: "String"
+          private: true
+      methods:
+        - name: "generar_documento"
+          return: "String"
+
+    - name: "GaleriaDigital"
+      attributes:
+        - name: "id"
+          type: "Integer"
+          private: true
+        - name: "url_acceso"
+          type: "String"
+          private: true
+        - name: "fecha_expiracion"
+          type: "Date"
+          private: true
+        - name: "contraseña"
+          type: "String"
+          private: true
+        - name: "estado_entrega"
+          type: "String"
+          private: true
+      methods:
+        - name: "generar_enlace"
+          return: "String"
+        - name: "validar_acceso"
+          return: "Boolean"
+
+    - name: "ProductoFisico"
+      attributes:
+        - name: "id"
+          type: "Integer"
+          private: true
+        - name: "tipo"
+          type: "String"
+          private: true
+        - name: "proveedor"
+          type: "String"
+          private: true
+        - name: "costo"
+          type: "Float"
+          private: true
+        - name: "precio_venta"
+          type: "Float"
+          private: true
+        - name: "estado_pedido"
+          type: "String"
+          private: true
+
+  relationships:
+    - from: "Usuario"
+      to: "SesionFotografica"
+      from_card: "1"
+      to_card: "0..*"
+      label: "realiza"
+    - from: "Cliente"
+      to: "SesionFotografica"
+      from_card: "1"
+      to_card: "0..*"
+      label: "solicita"
+    - from: "SesionFotografica"
+      to: "OrdenVenta"
+      from_card: "1"
+      to_card: "1"
+      label: "genera"
+    - from: "OrdenVenta"
+      to: "Pago"
+      from_card: "1"
+      to_card: "0..*"
+      label: "tiene"
+    - from: "OrdenVenta"
+      to: "PaqueteServicio"
+      from_card: "1"
+      to_card: "1..*"
+      label: "contiene"
+    - from: "OrdenVenta"
+      to: "ProductoFisico"
+      from_card: "1"
+      to_card: "0..*"
+      label: "incluye"
+    - from: "OrdenVenta"
+      to: "Factura"
+      from_card: "1"
+      to_card: "0..1"
+      label: "se_factura"
+    - from: "SesionFotografica"
+      to: "GaleriaDigital"
+      from_card: "1"
+      to_card: "0..1"
+      label: "se_entrega_en"
+
+  # ===========================================================================
+  # NAVIGATION MODEL
+  # ===========================================================================
+  pages:
+    - id: "Login"
+      name: "Inicio de Sesión"
+      stereotype: "navigationClass"
+      is_home: true
+    - id: "Dashboard"
+      name: "Panel Principal"
+      stereotype: "navigationClass"
+      is_home: false
+    - id: "Agenda"
+      name: "Agenda de Citas"
+      stereotype: "navigationClass"
+      is_home: false
+    - id: "ModuloVentas"
+      name: "Cotizador y Ventas"
+      stereotype: "navigationClass"
+      is_home: false
+    - id: "ModuloCaja"
+      name: "Caja y Facturación"
+      stereotype: "navigationClass"
+      is_home: false
+    - id: "ModuloClientes"
+      name: "Gestión de Clientes"
+      stereotype: "navigationClass"
+      is_home: false
+    - id: "ModuloEntregas"
+      name: "Gestión de Galerías"
+      stereotype: "navigationClass"
+      is_home: false
+
+  navigation_links:
+    - from: "Login"
+      to: "Dashboard"
+    - from: "Dashboard"
+      to: "Agenda"
+    - from: "Dashboard"
+      to: "ModuloVentas"
+    - from: "Dashboard"
+      to: "ModuloCaja"
+    - from: "Dashboard"
+      to: "ModuloClientes"
+    - from: "Dashboard"
+      to: "ModuloEntregas"
+
+  # ===========================================================================
+  # PRESENTATION MODEL
+  # ===========================================================================
+  presentations:
+    - name: "LoginPage"
+      elements:
+        - name: "Logo"
+          type: "image"
+        - name: "LoginForm"
+          type: "form"
+          fields:
+            - name: "Correo"
+              type: "textInput"
+            - name: "Contraseña"
+              type: "textInput"
+            - name: "IngresarBtn"
+              type: "button"
+
+    - name: "DashboardPage"
+      elements:
+        - name: "Header"
+          type: "anchor"
+        - name: "MenuNavegacion"
+          type: "anchor"
+        - name: "ResumenCitas"
+          type: "text"
+        - name: "ResumenVentas"
+          type: "text"
+        - name: "AlertasPendientes"
+          type: "text"
+
+    - name: "AgendaPage"
+      elements:
+        - name: "CalendarioVista"
+          type: "anchor"
+        - name: "NuevaCitaForm"
+          type: "form"
+          fields:
+            - name: "FechaHora"
+              type: "textInput"
+            - name: "TipoSesion"
+              type: "selection"
+            - name: "Ubicacion"
+              type: "textInput"
+            - name: "ClienteSelect"
+              type: "selection"
+            - name: "Observaciones"
+              type: "textInput"
+            - name: "AgendarBtn"
+              type: "button"
+
+    - name: "VentasPage"
+      elements:
+        - name: "BuscadorCliente"
+          type: "textInput"
+        - name: "CotizadorForm"
+          type: "form"
+          fields:
+            - name: "PaqueteSelect"
+              type: "selection"
+            - name: "ProductosAdicionales"
+              type: "selection"
+            - name: "DescuentoInput"
+              type: "textInput"
+            - name: "SolicitarDescuentoBtn"
+              type: "button"
+            - name: "GenerarOrdenBtn"
+              type: "button"
+        - name: "ResumenOrden"
+          type: "text"
+
+    - name: "CajaPage"
+      elements:
+        - name: "BuscadorOrden"
+          type: "textInput"
+        - name: "PagoForm"
+          type: "form"
+          fields:
+            - name: "MontoAbono"
+              type: "textInput"
+            - name: "MetodoPago"
+              type: "selection"
+            - name: "Referencia"
+              type: "textInput"
+            - name: "RegistrarPagoBtn"
+              type: "button"
+            - name: "GenerarFacturaBtn"
+              type: "button"
+        - name: "HistorialPagos"
+          type: "text"
+
+    - name: "ClientesPage"
+      elements:
+        - name: "ListaClientes"
+          type: "anchor"
+        - name: "ClienteForm"
+          type: "form"
+          fields:
+            - name: "NombreCompleto"
+              type: "textInput"
+            - name: "Correo"
+              type: "textInput"
+            - name: "Telefono"
+              type: "textInput"
+            - name: "Hotel"
+              type: "textInput"
+            - name: "CantidadPersonas"
+              type: "textInput"
+            - name: "CanalOrigen"
+              type: "selection"
+            - name: "GuardarBtn"
+              type: "button"
+
+    - name: "EntregasPage"
+      elements:
+        - name: "ListaSesiones"
+          type: "anchor"
+        - name: "GaleriaForm"
+          type: "form"
+          fields:
+            - name: "UrlFotos"
+              type: "textInput"
+            - name: "ContraseñaGaleria"
+              type: "textInput"
+            - name: "FechaExpiracion"
+              type: "textInput"
+            - name: "GenerarEnlaceBtn"
+              type: "button"
+            - name: "EnviarClienteBtn"
+              type: "button"
+        - name: "EstadoEntrega"
+          type: "text"
+
+  # ===========================================================================
+  # PROCESS MODEL
+  # ===========================================================================
+  processes:
+    - id: "ProcesoAgenda"
+      name: "Agendar Sesión"
+      actions:
+        - name: "SeleccionarFecha"
+          type: "userAction"
+        - name: "ValidarDisponibilidad"
+          type: "systemAction"
+        - name: "IngresarDatosCita"
+          type: "userAction"
+        - name: "CalcularAnticipo"
+          type: "systemAction"
+        - name: "RegistrarPagoAnticipo"
+          type: "userAction"
+        - name: "ConfirmarReserva"
+          type: "systemAction"
+
+    - id: "ProcesoVenta"
+      name: "Cotización y Venta"
+      actions:
+        - name: "SeleccionarCliente"
+          type: "userAction"
+        - name: "SeleccionarPaquete"
+          type: "userAction"
+        - name: "SolicitarDescuento"
+          type: "userAction"
+        - name: "AutorizarSocio"
+          type: "userAction"
+        - name: "GenerarOrden"
+          type: "systemAction"
+
+    - id: "ProcesoEntrega"
+      name: "Entrega Digital"
+      actions:
+        - name: "SubirFotos"
+          type: "userAction"
+        - name: "VerificarSaldoCero"
+          type: "systemAction"
+        - name: "GenerarEnlace"
+          type: "systemAction"
+        - name: "EnviarCliente"
+          type: "systemAction"
+        - name: "BloquearEntrega"
+          type: "displayAction"
+
+  process_flows:
+    - from: "SeleccionarFecha"
+      to: "ValidarDisponibilidad"
+      label: "check"
+    - from: "ValidarDisponibilidad"
+      to: "IngresarDatosCita"
+      label: "disponible"
+    - from: "IngresarDatosCita"
+      to: "CalcularAnticipo"
+      label: "next"
+    - from: "CalcularAnticipo"
+      to: "RegistrarPagoAnticipo"
+      label: "cobrar"
+    - from: "RegistrarPagoAnticipo"
+      to: "ConfirmarReserva"
+      label: "confirmar"
+    - from: "SolicitarDescuento"
+      to: "AutorizarSocio"
+      label: "requiere_auth"
+    - from: "AutorizarSocio"
+      to: "GenerarOrden"
+      label: "aprobado"
+    - from: "VerificarSaldoCero"
+      to: "GenerarEnlace"
+      label: "pagado"
+    - from: "VerificarSaldoCero"
+      to: "BloquearEntrega"
+      label: "pendiente"
+
+  # ===========================================================================
+  # REQUIREMENTS MODEL
+  # ===========================================================================
+  actors:
+    - id: "Fotografo"
+      name: "Fotógrafo (Vendedor)"
+    - id: "Socio"
+      name: "Socio (Administrador)"
+    - id: "Apoyo"
+      name: "Apoyo Operativo"
+    - id: "ClienteFinal"
+      name: "Cliente Final"
+
+  use_cases:
+    - id: "UC_01"
+      name: "Agendar Sesión Fotográfica"
+      type: "processing"
+    - id: "UC_02"
+      name: "Realizar Cotización y Venta"
+      type: "processing"
+    - id: "UC_03"
+      name: "Registrar Pago y Facturar"
+      type: "processing"
+    - id: "UC_04"
+      name: "Gestionar Cancelación"
+      type: "processing"
+    - id: "UC_05"
+      name: "Gestionar Clientes"
+      type: "processing"
+    - id: "UC_06"
+      name: "Gestionar Edición y Entrega"
+      type: "processing"
+
+  actor_relations:
+    - actor: "Fotografo"
+      use_case: "UC_01"
+    - actor: "Fotografo"
+      use_case: "UC_02"
+    - actor: "Fotografo"
+      use_case: "UC_03"
+    - actor: "Socio"
+      use_case: "UC_02"
+    - actor: "Socio"
+      use_case: "UC_03"
+    - actor: "Socio"
+      use_case: "UC_04"
+    - actor: "Apoyo"
+      use_case: "UC_05"
+    - actor: "Apoyo"
+      use_case: "UC_06"
+
+  use_case_relations:
+    - from: "UC_01"
+      to: "UC_02"
+      type: "..>"
+    - from: "UC_02"
+      to: "UC_03"
+      type: "..>"
+    - from: "UC_03"
+      to: "UC_06"
+      type: "..>"
+
+  activities:
+    - name: "AgendarSesion"
+      steps:
+        - id: "A_SelFecha"
+          name: "Seleccionar Fecha"
+          type: "userAction"
+          fields:
+            - "fecha"
+            - "hora"
+        - id: "A_ValidarDisp"
+          name: "Validar Disponibilidad"
+          type: "systemAction"
+          fields:
+            - "disponible"
+        - id: "A_DatosCita"
+          name: "Ingresar Datos Cita"
+          type: "userAction"
+          form_type: "form"
+          fields:
+            - "tipo_sesion"
+            - "ubicacion"
+            - "cliente"
+        - id: "A_CalcAnticipo"
+          name: "Calcular Anticipo"
+          type: "systemAction"
+          fields:
+            - "monto_anticipo"
+        - id: "A_RegPago"
+          name: "Registrar Pago Anticipo"
+          type: "userAction"
+          fields:
+            - "metodo_pago"
+            - "referencia"
+        - id: "A_Confirmar"
+          name: "Confirmar Reserva"
+          type: "systemAction"
+          fields:
+            - "confirmacion"
+      flow:
+        - "A_SelFecha"
+        - "A_ValidarDisp"
+        - "A_DatosCita"
+        - "A_CalcAnticipo"
+        - "A_RegPago"
+        - "A_Confirmar"
+      flow_labels:
+        A_SelFecha_A_ValidarDisp: "check"
+        A_ValidarDisp_A_DatosCita: "disponible"
+        A_DatosCita_A_CalcAnticipo: "next"
+        A_CalcAnticipo_A_RegPago: "cobrar"
+        A_RegPago_A_Confirmar: "confirmar"
+
+    - name: "CotizacionVenta"
+      steps:
+        - id: "A_SelCliente"
+          name: "Seleccionar Cliente"
+          type: "userAction"
+          fields:
+            - "cliente_id"
+        - id: "A_SelPaquete"
+          name: "Seleccionar Paquete"
+          type: "userAction"
+          fields:
+            - "paquete_id"
+            - "productos_extra"
+        - id: "A_SolDesc"
+          name: "Solicitar Descuento"
+          type: "userAction"
+          fields:
+            - "porcentaje_descuento"
+        - id: "A_AuthSocio"
+          name: "Autorizar Socio"
+          type: "userAction"
+          fields:
+            - "autorizado"
+        - id: "A_GenOrden"
+          name: "Generar Orden"
+          type: "systemAction"
+          fields:
+            - "orden_id"
+            - "total"
+      flow:
+        - "A_SelCliente"
+        - "A_SelPaquete"
+        - "A_SolDesc"
+        - "A_AuthSocio"
+        - "A_GenOrden"
+      flow_labels:
+        A_SelCliente_A_SelPaquete: "next"
+        A_SelPaquete_A_SolDesc: "cotizar"
+        A_SolDesc_A_AuthSocio: "requiere_auth"
+        A_AuthSocio_A_GenOrden: "aprobado"

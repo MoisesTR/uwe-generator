@@ -1,0 +1,23 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+venv/
+.venv/
+.env
+.DS_Store
+.vscode/
+.kiro/
+*.zip
+*.puml
+*.pdf
+*.docx
+*.doc
+Content Model/
+Navigation Model/
+Presentation Model/
+Process Model/
+Requirements Model/
+fuentes/
+generated/

@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+venv/
+.venv/
+.env
+.DS_Store
+.git/
+*.zip
+*.puml
+*.pdf
+*.docx
+*.doc
+generated/

@@ -1,0 +1,265 @@
+# =============================================================================
+# PLANTILLA DE CONFIGURACIÓN UWE
+# =============================================================================
+# Este archivo define un módulo completo para generar los 5 modelos UWE:
+# - Content Model (entidades y relaciones de datos)
+# - Navigation Model (flujo de navegación entre páginas)
+# - Presentation Model (elementos de interfaz de usuario)
+# - Process Model (flujos de proceso del sistema)
+# - Requirements Model (casos de uso y actividades)
+# =============================================================================
+
+module:
+  name: "Registro"  # Nombre del módulo (se usará para crear carpetas)
+  description: "Módulo de registro de nuevos usuarios"
+
+  # ===========================================================================
+  # CONTENT MODEL - Entidades de datos
+  # ===========================================================================
+  entities:
+    - name: "NuevoUsuario"
+      attributes:
+        - name: "email"
+          type: "String"
+          private: true
+        - name: "password"
+          type: "String"
+          private: true
+        - name: "nombreCompleto"
+          type: "String"
+          private: true
+        - name: "telefono"
+          type: "String"
+          private: true
+        - name: "fechaRegistro"
+          type: "Date"
+          private: true
+      methods:
+        - name: "validarEmail"
+          return: "Boolean"
+        - name: "encriptarPassword"
+          return: "String"
+
+    - name: "VerificacionEmail"
+      attributes:
+        - name: "codigo"
+          type: "String"
+          private: true
+        - name: "fechaExpiracion"
+          type: "Date"
+          private: true
+        - name: "verificado"
+          type: "Boolean"
+          private: true
+      methods:
+        - name: "validarCodigo"
+          return: "Boolean"
+
+    - name: "MensajeError"
+      attributes:
+        - name: "codigo"
+          type: "String"
+          private: true
+        - name: "descripcion"
+          type: "String"
+          private: true
+
+  relationships:
+    - from: "NuevoUsuario"
+      to: "VerificacionEmail"
+      from_card: "1"
+      to_card: "0..1"
+      label: "requiere >"
+
+  # ===========================================================================
+  # NAVIGATION MODEL - Páginas y flujos de navegación
+  # ===========================================================================
+  pages:
+    - id: "Home"
+      name: "Home"
+      stereotype: "navigationClass"
+      is_home: true
+    - id: "RegistroForm"
+      name: "Formulario Registro"
+      stereotype: "navigationClass"
+    - id: "VerificacionPage"
+      name: "Verificación Email"
+      stereotype: "navigationClass"
+    - id: "RegistroExito"
+      name: "Registro Exitoso"
+      stereotype: "navigationClass"
+    - id: "RegistroError"
+      name: "Error de Registro"
+      stereotype: "navigationClass"
+
+  navigation_links:
+    - from: "Home"
+      to: "RegistroForm"
+    - from: "RegistroForm"
+      to: "VerificacionPage"
+    - from: "VerificacionPage"
+      to: "RegistroExito"
+      label: "Verificado"
+    - from: "RegistroForm"
+      to: "RegistroError"
+      label: "Error"
+    - from: "RegistroError"
+      to: "RegistroForm"
+      label: "Reintentar"
+
+  # ===========================================================================
+  # PRESENTATION MODEL - Elementos de interfaz
+  # ===========================================================================
+  presentations:
+    - name: "RegistroPage"
+      elements:
+        - name: "Header"
+          type: "anchor"
+        - name: "RegistroForm"
+          type: "form"
+          fields:
+            - name: "Email"
+              type: "textInput"
+            - name: "Password"
+              type: "textInput"
+            - name: "ConfirmPassword"
+              type: "textInput"
+            - name: "NombreCompleto"
+              type: "textInput"
+            - name: "Telefono"
+              type: "textInput"
+            - name: "RegistrarBtn"
+              type: "button"
+        - name: "Footer"
+          type: "anchor"
+
+    - name: "VerificacionPage"
+      elements:
+        - name: "VerificacionForm"
+          type: "form"
+          fields:
+            - name: "CodigoVerificacion"
+              type: "textInput"
+            - name: "VerificarBtn"
+              type: "button"
+            - name: "ReenviarLink"
+              type: "anchor"
+
+    - name: "RegistroExitoPage"
+      elements:
+        - name: "MensajeExito"
+          type: "text"
+        - name: "IrLoginBtn"
+          type: "button"
+
+  # ===========================================================================
+  # PROCESS MODEL - Flujos de proceso
+  # ===========================================================================
+  processes:
+    - id: "RegistroFlow"
+      name: "RegistroFlow"
+      actions:
+        - name: "DatosInput"
+          type: "userAction"
+        - name: "ValidacionDatos"
+          type: "systemAction"
+        - name: "EnvioVerificacion"
+          type: "systemAction"
+        - name: "MostrarError"
+          type: "displayAction"
+
+    - id: "VerificacionFlow"
+      name: "VerificacionFlow"
+      actions:
+        - name: "CodigoInput"
+          type: "userAction"
+        - name: "ValidarCodigo"
+          type: "systemAction"
+        - name: "ActivarCuenta"
+          type: "systemAction"
+
+  process_flows:
+    - from: "DatosInput"
+      to: "ValidacionDatos"
+      label: "submit"
+    - from: "ValidacionDatos"
+      to: "EnvioVerificacion"
+      label: "valid"
+    - from: "ValidacionDatos"
+      to: "MostrarError"
+      label: "invalid"
+    - from: "CodigoInput"
+      to: "ValidarCodigo"
+      label: "submit"
+    - from: "ValidarCodigo"
+      to: "ActivarCuenta"
+      label: "valid"
+
+  # ===========================================================================
+  # REQUIREMENTS MODEL - Casos de uso y actividades
+  # ===========================================================================
+  actors:
+    - id: "Guest"
+      name: "Usuario Invitado"
+
+  use_cases:
+    - id: "UC_Registro"
+      name: "Registrarse"
+      type: "processing"
+    - id: "UC_Verificar"
+      name: "Verificar Email"
+      type: "processing"
+    - id: "UC_Login"
+      name: "Iniciar Sesión"
+      type: "browsing"
+
+  actor_relations:
+    - actor: "Guest"
+      use_case: "UC_Registro"
+    - actor: "Guest"
+      use_case: "UC_Verificar"
+
+  use_case_relations:
+    - from: "UC_Registro"
+      to: "UC_Verificar"
+      type: "..>"
+    - from: "UC_Verificar"
+      to: "UC_Login"
+      type: "..>"
+
+  activities:
+    - name: "Registro"
+      steps:
+        - id: "A_Form"
+          name: "Formulario Registro"
+          type: "displayAction"
+          form_type: "form"
+          fields:
+            - "email"
+            - "password"
+            - "nombreCompleto"
+        - id: "A_Input"
+          name: "Ingresar Datos"
+          type: "userAction"
+          fields:
+            - "email"
+            - "password"
+        - id: "A_Validate"
+          name: "Validar Datos"
+          type: "systemAction"
+          fields:
+            - "resultado"
+        - id: "A_Send"
+          name: "Enviar Verificación"
+          type: "systemAction"
+          fields:
+            - "codigo"
+      flow:
+        - "A_Form"
+        - "A_Input"
+        - "A_Validate"
+        - "A_Send"
+      flow_labels:
+        A_Form_A_Input: "submit"
+        A_Input_A_Validate: "validate"
+        A_Validate_A_Send: "success"

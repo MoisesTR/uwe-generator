@@ -1,0 +1,9 @@
+services:
+  uwe-generator:
+    build:
+      context: ./generator
+    ports:
+      - "${PORT:-5001}:${PORT:-5001}"
+    environment:
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      PORT: ${PORT:-5001}
