@@ -7,22 +7,6 @@ Content, Navigation, Presentation, Process y Requirements.
 ## Inicio rapido (Docker)
 
 ```bash
-cd generator
-docker build -t uwe-generator .
-docker run --rm -p 5001:5001 -e GEMINI_API_KEY="tu-api-key-aqui" uwe-generator
-```
-
-Abre http://localhost:5001.
-
-Para cambiar el puerto:
-
-```bash
-docker run --rm -p 5001:5001 -e PORT=5001 -e GEMINI_API_KEY="tu-api-key-aqui" uwe-generator
-```
-
-### Alternativa con Docker Compose
-
-```bash
 export GEMINI_API_KEY="tu-api-key-aqui"
 docker compose up --build
 ```
