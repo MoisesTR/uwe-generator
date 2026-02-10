@@ -70,12 +70,6 @@ python gemini_parser.py documento.docx
 python uwe_generator.py generated/generated_config.yaml
 ```
 
-### Opción 3: Línea de comandos con YAML manual
-
-```bash
-python uwe_generator.py templates/ejemplo_registro.yaml
-```
-
 ## Modelos Generados
 
 El generador crea 5 modelos UWE en formato PlantUML:
@@ -90,8 +84,6 @@ Las actividades se generan como archivos `.puml` separados dentro de `Requiremen
 Por defecto, la salida se escribe en `generated/` (ignorado por git).
 
 ## Estructura del YAML
-
-Ver `templates/ejemplo_registro.yaml` o `templates/sistema_ohana.yaml` para ejemplos completos.
 
 ```yaml
 module:
